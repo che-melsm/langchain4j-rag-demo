@@ -1,0 +1,29 @@
+package com.agent.app;
+
+public class Checks {
+    static int count;
+    static void check(boolean ok,String label) {
+        if(!ok) throw new AssertionError(label);
+        count++;
+        System.out.println("PASS "+label);
+    }
+    public static void main(String[] args) throws Exception {
+        var kb=new KnowledgeBase(null);
+        String[][] cases={{"借期有多久","borrow"},{"座位预约","seats"},{"研讨室人数","rooms"},
+            {"周末开放时间","hours"},{"取消预约","cancel"},{"签到与迟到","checkin"}};
+        for(var pair:cases) check(kb.search(pair[0]).get(0).source().equals(pair[1]+".md#1"),pair[1]);
+        check(kb.search("研讨室 座位 开放时间 签到 取消 借阅").size()==3,"top three");
+        check(kb.search("苹果园施肥").isEmpty(),"no evidence");
+        var one=new Session(kb);
+        var two=new Session(kb);
+        check(one.answer("图书借阅",false).contains("borrow.md#1"),"citation");
+        check(one.answer("那能多久",false).contains("borrow.md#1"),"follow-up");
+        check(two.turns()==0,"isolation");
+        for(int i=0;i<12;i++) one.answer("签到",false);
+        check(one.turns()==10,"bounded session");
+        check(kb.search("   ").isEmpty(),"empty input");
+        one.clear();
+        check(one.turns()==0,"reset");
+        System.out.println(count+" checks passed");
+    }
+}
