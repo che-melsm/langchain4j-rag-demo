@@ -18,7 +18,11 @@ public final class Session {
             query=recent.getLast()+" "+q;
         }
         var hits=kb.search(query);
-        if(hits.isEmpty()) return "未找到相关依据，请补充关键词或咨询工作人员。";
+        if(hits.isEmpty()) {
+            // A follow-up must not cite a previous topic after an unanswered question.
+            clear();
+            return "未找到相关依据，请补充关键词或咨询工作人员。";
+        }
         String evidence=hits.stream().map(h->"["+h.source()+"] "+h.text())
                 .collect(Collectors.joining("\n\n"));
         String output=live ? DeepSeek.generate(q,query,evidence) : "本地检索摘录\n"+evidence;

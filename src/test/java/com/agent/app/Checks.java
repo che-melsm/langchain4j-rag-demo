@@ -19,6 +19,10 @@ public class Checks {
         check(one.answer("图书借阅",false).contains("borrow.md#1"),"citation");
         check(one.answer("那能多久",false).contains("borrow.md#1"),"follow-up");
         check(two.turns()==0,"isolation");
+        check(one.answer("苹果园施肥",false).contains("未找到相关依据"),"unrelated topic");
+        check(one.answer("那能多久",false).contains("未找到相关依据"),"no stale citation after miss");
+        check(one.answer("座位预约",false).contains("seats.md#1")
+                && one.answer("那能多久",false).contains("seats.md#1"),"follow-up resumes on new evidence");
         for(int i=0;i<12;i++) one.answer("签到",false);
         check(one.turns()==10,"bounded session");
         check(kb.search("   ").isEmpty(),"empty input");
