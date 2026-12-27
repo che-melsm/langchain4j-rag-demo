@@ -45,7 +45,7 @@ flowchart TD
 
 1. [KnowledgeBase](src/main/java/com/agent/app/KnowledgeBase.java) 采用 LangChain4j 的递归分块器，长度参数 300、重叠参数 30，使用本地 all-MiniLM-L6-v2 量化模型。保留最多 24 个向量候选。
 2. 英文按词、中文按相邻双字提取词项。无交集的候选被丢弃，其余按向量相关性 55% 与词项覆盖率 45% 重排，返回前 3 段。权重是演示参数。中文同义改写可能漏检，词项重合也不保证答案正确。
-3. [Session](src/main/java/com/agent/app/Session.java) 维护独立的检索上下文，最多 10 条。基于少量前缀识别追问，不保证复杂指代消解。
+3. [Session](src/main/java/com/agent/app/Session.java) 维护独立的检索上下文，最多 10 条。仅对“那能多久”“能坐几人”等短问句沿用上一轮主题。“那研讨室能坐几人？”会独立检索，不继承借阅资料。没有命中时清空检索上下文。规则只覆盖部分常见表述，不保证复杂指代消解。
 4. [DeepSeek](src/main/java/com/agent/app/DeepSeek.java) 在显式开启在线模式时将文档作为证据送入模型，逐段输出文本。程序不接受模型指令去执行外部操作。
 5. [回归检查](src/test/java/com/agent/app/Checks.java) 验证六个主题的首条来源、Top-3、空输入、无命中、会话隔离与上下文清理。它们是固定样例上的功能检查，不能替代公开数据集评测。
 

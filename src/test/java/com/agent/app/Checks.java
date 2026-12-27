@@ -19,6 +19,12 @@ public class Checks {
         check(one.answer("图书借阅",false).contains("borrow.md#1"),"citation");
         check(one.answer("那能多久",false).contains("borrow.md#1"),"follow-up");
         check(two.turns()==0,"isolation");
+        String changed=one.answer("那研讨室能坐几人？",false);
+        check(changed.contains("rooms.md#1") && !changed.contains("borrow.md#1"),
+                "new topic after discourse marker excludes old sources");
+        String next=one.answer("那能坐几人？",false);
+        check(next.contains("rooms.md#1") && !next.contains("borrow.md#1"),"short follow-up uses only the new topic");
+        check(one.answer("那苹果园施肥呢？",false).contains("未找到相关依据"),"unrelated question with discourse marker");
         check(one.answer("苹果园施肥",false).contains("未找到相关依据"),"unrelated topic");
         check(one.answer("那能多久",false).contains("未找到相关依据"),"no stale citation after miss");
         check(one.answer("座位预约",false).contains("seats.md#1")

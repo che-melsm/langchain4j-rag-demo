@@ -4,6 +4,11 @@ import java.util.*;
 import java.util.stream.*;
 
 public final class Session {
+    // A discourse marker alone does not make a new topic a follow-up.
+    private static final java.util.regex.Pattern FOLLOW_UP=java.util.regex.Pattern.compile(
+            "(?:那(?:么)?|它|这个|还有)?(?:能否|可以|能|要|有|是|需要)?(?:坐|借|容纳|提前)?"
+            + "(?:多久|多长时间|多少(?:人|天|次|小时|册)?|几(?:人|天|次|小时|册)|如何操作|怎么办|怎么操作|可以吗|能否)"
+            + "[呢吗啊]?[？?。！!]*|(?:那|它|这个|还有)[呢吗][？?。！!]*");
     private final KnowledgeBase kb;
     private final Deque<String> recent=new ArrayDeque<>();
     public Session(KnowledgeBase kb) { this.kb=kb; }
@@ -14,7 +19,7 @@ public final class Session {
         String q=text.strip();
         if(q.isEmpty()) return "请输入问题。";
         String query=q;
-        if(!recent.isEmpty() && q.matches("^(那|它|这个|还有|能否|多久|多少|可以吗|如何操作).*")) {
+        if(!recent.isEmpty() && FOLLOW_UP.matcher(q).matches()) {
             query=recent.getLast()+" "+q;
         }
         var hits=kb.search(query);
